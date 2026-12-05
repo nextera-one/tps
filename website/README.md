@@ -1,6 +1,6 @@
 # TPS static project website
 
-Planned canonical host: `https://tps.openat.nextera.one/`.
+Canonical host: `https://tps.openat.nextera.one/`.
 
 The site is built from repository-owned source. Core content, navigation, and
 OPP metadata are readable without JavaScript. The optional playground loads the
@@ -38,7 +38,8 @@ Configure HTTPS separately. The website build does not change DNS or hosting.
 The project record retains a stable URN and records package version 0.8.0 with
 the 4 April 2026 date from `CHANGELOG.md`. It does not infer a maturity label.
 Apache-2.0 is declared with software scope, based on package metadata and the
-repository license. `deployment_status` remains `planned` until live verification.
+repository license. The destination was verified on 5 December 2026; its
+`deployment_status` is `published`.
 Validate it using the current OPP validator in a sibling checkout:
 
 ```sh
