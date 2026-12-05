@@ -1,0 +1,24 @@
+{
+  "opp_version": "0.3",
+  "type": "opp/project",
+  "id": "urn:opp:project:nextera-one:tps",
+  "owner": "https://github.com/nextera-one",
+  "state": "active",
+  "version": "v0.8.0",
+  "released": "2026-04-04",
+  "updated_at": "2026-12-05T00:00:00Z",
+  "payload": {
+    "title": "TPS \u2014 Temporal Positioning Standard",
+    "summary": "A URI scheme and TypeScript library for spatial and multi-calendar temporal coordinates, including reversible TPS-UID event identifiers.",
+    "links": {
+      "home": "https://tps.openat.nextera.one/",
+      "spec": "https://tps.openat.nextera.one/spec/",
+      "history": "https://tps.openat.nextera.one/history/",
+      "license": "https://tps.openat.nextera.one/license/",
+      "source": "https://github.com/nextera-one/tps"
+    },
+    "license": "Apache-2.0",
+    "license_scope": "software",
+    "deployment_status": "planned"
+  }
+}

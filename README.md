@@ -4,6 +4,8 @@
 
 A universal protocol for representing **time + location + context** in a single coordinate.
 
+Project website: **https://tps.openat.nextera.one/** · [OPP project record](https://tps.openat.nextera.one/opp.json).
+
 ## Installation
 
 ```bash
@@ -260,7 +262,9 @@ const out = TPSUID7RB.decodeBinaryB64(id);
 ```bash
 npm run build    # CJS + ESM TypeScript compilation
 npm run bundle   # Browser IIFE bundle (dist/tps.min.js)
-npm run tests    # Run all test suites
+npm run tests    # Run SDK test suites
+npm run site:test # Check the static project website
+npm run site:build # Build build/website for static hosting
 ```
 
 ---

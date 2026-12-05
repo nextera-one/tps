@@ -22,7 +22,7 @@
     "chinese",
     "geolocation"
   ],
-  "homepage": "https://tps-standard.org",
+  "homepage": "https://tps.openat.nextera.one/",
   "bugs": {
     "url": "https://github.com/nextera-one/tps/issues"
   },
@@ -47,7 +47,9 @@
     "build": "tsc && tsc -p tsconfig.esm.json",
     "bundle": "rollup -c rollup.config.js",
     "prepublishOnly": "npm run build && npm run bundle",
-    "tests": "for f in test/*.ts; do npx ts-node \"$f\"; done"
+    "tests": "for f in test/*.ts; do npx ts-node \"$f\"; done",
+    "site:build": "node website/build.mjs",
+    "site:test": "node --test website/tests/*.test.mjs"
   },
   "files": [
     "dist",
