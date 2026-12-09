@@ -2,9 +2,17 @@
 
 ![TPS — Temporal Positioning Standard](assets/tps-banner.svg)
 
-A universal protocol for representing **time + location + context** in a single coordinate.
+A TypeScript library for representing calendar time and optional spatial context in a single coordinate.
 
 Project website: **https://tps.openat.nextera.one/** · [OPP project record](https://tps.openat.nextera.one/opp.json).
+
+## Current scope
+
+The focus is calendar/Date conversion, coordinate parsing and formatting, and
+TPS-UID as a feature of this package. Existing APIs, calendar drivers and wire
+forms remain supported. New spatial/actor/signature overlays and calendar
+expansion are paused until a concrete consumer needs them. A coordinate or a
+parsed signature field does not establish a trusted clock, location or authority.
 
 ## Installation
 
