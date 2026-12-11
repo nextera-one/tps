@@ -35,6 +35,12 @@ indexes and redirect `/tps-uid` to `/tps-uid/` (as a normal static directory)
 while retaining query parameters. Apply that rule to the other directory pages.
 Configure HTTPS separately. The website build does not change DNS or hosting.
 
+Include `website/nginx-cache.conf` in this host's Nginx server configuration.
+Pages and assets use stable URLs, so cached copies must be revalidated before
+reuse. ETag and Last-Modified validation can still return 304 without downloading
+unchanged files. An already-cached page may need one hard reload to receive the
+new policy. This setting applies only to the TPS host.
+
 The project record retains a stable URN and records package version 0.8.0 with
 the 4 April 2026 date from `CHANGELOG.md`. It does not infer a maturity label.
 Apache-2.0 is declared with software scope, based on package metadata and the
