@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile, stat} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
-import {build,pagePaths,defaultOutput} from '../build.mjs';
+import {build,pagePaths,defaultOutput,validateRecordedRelease} from '../build.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 await build();
 
@@ -13,14 +13,15 @@ function withoutStructuredData(html) {
 }
 
 
-test('project record reflects package, source license and recorded release date',async()=>{
+test('project record preserves its dated release and source license',async()=>{
   const record=JSON.parse(await readFile(join(defaultOutput,'opp.json'),'utf8'));
   const pkg=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
   const changelog=await readFile(join(root,'CHANGELOG.md'),'utf8');
   assert.equal(record.opp_version,'0.3');assert.equal(record.type,'opp/project');
   assert.equal(record.id,'urn:opp:project:nextera-one:tps');
   assert.equal(record.owner,'https://github.com/nextera-one');
-  assert.equal(record.version,`v${pkg.version}`);assert.ok(changelog.includes(`## [${pkg.version}] — ${record.released}`));
+  assert.equal(await readFile(join(defaultOutput,'opp.json'),'utf8'),await readFile(join(root,'website/opp.json'),'utf8'));
+  assert.ok(changelog.includes(`## [${record.version.slice(1)}] — ${record.released}`));
   assert.equal(record.payload.license,pkg.license);assert.equal(record.payload.license_scope,'software');
   assert.equal(record.payload.links.home,'https://tps.openat.nextera.one/');
   assert.equal(record.payload.release_status,undefined,'do not infer maturity from a version number');
@@ -78,4 +79,18 @@ test('legacy public routes remain available as useful pages',async()=>{
     const html=await readFile(join(defaultOutput,path,'index.html'),'utf8');
     assert.match(html,/<h1>/);assert.ok(html.length>2500);
   }
+});
+
+test('source candidates can advance without inventing or rewriting a published release',async()=>{
+  const record=JSON.parse(await readFile(join(root,'website/opp.json'),'utf8'));
+  const pkg=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
+  const changelog=await readFile(join(root,'CHANGELOG.md'),'utf8');
+  const before=JSON.stringify(record);
+  assert.equal(validateRecordedRelease(record,{...pkg,version:'99.0.0'},changelog),record.version.slice(1));
+  assert.equal(JSON.stringify(record),before);
+  assert.throws(()=>validateRecordedRelease({...record,version:'v99.0.0'},pkg,changelog),/recorded CHANGELOG/);
+  assert.throws(()=>validateRecordedRelease({...record,released:'1900-01-01'},pkg,changelog),/recorded CHANGELOG/);
+  const home=await readFile(join(defaultOutput,'index.html'),'utf8');
+  assert.ok(home.includes(`Recorded SDK · ${record.version}`));
+  assert.ok((await readFile(join(defaultOutput,'llms.txt'),'utf8')).includes(`Recorded SDK release: ${record.version}`));
 });
