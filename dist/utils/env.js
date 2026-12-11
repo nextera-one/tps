@@ -6,24 +6,31 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Env = void 0;
 /* eslint-disable @typescript-eslint/no-require-imports */
-const isNode = typeof require !== "undefined";
-/**
- * Node.js crypto module (conditional)
- */
-const crypto = isNode ? require("crypto") : null;
-/**
- * Node.js zlib module (conditional)
- */
-const zlib = isNode ? require("zlib") : null;
+// Native ESM has no require, even in Node. Keep builtins conditional so the
+// same source remains loadable in browsers without Node imports or async setup.
+const isNode = typeof process !== "undefined" && !!process.versions?.node;
+function loadNodeBuiltin(name) {
+    if (!isNode)
+        return null;
+    if (typeof require !== "undefined")
+        return require(name);
+    // Available in Node 20.16.0 / 22.3.0 and later releases that expose this API.
+    const getBuiltin = process.getBuiltinModule;
+    return typeof getBuiltin === "function" ? getBuiltin.call(process, name) : null;
+}
+const crypto = loadNodeBuiltin("crypto");
+const zlib = loadNodeBuiltin("zlib");
 exports.Env = {
     isNode,
     randomBytes(length) {
         if (isNode && crypto) {
             return new Uint8Array(crypto.randomBytes(length));
         }
-        if (typeof window !== "undefined" && window.crypto) {
-            return window.crypto.getRandomValues(new Uint8Array(length));
-        }
+        const webCrypto = typeof window !== "undefined" && window.crypto
+            ? window.crypto
+            : typeof globalThis !== "undefined" ? globalThis.crypto : undefined;
+        if (webCrypto)
+            return webCrypto.getRandomValues(new Uint8Array(length));
         throw new Error("TPS: randomBytes not available in this environment");
     },
     deflate(data) {

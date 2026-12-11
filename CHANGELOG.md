@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
 
+## [0.8.1]
+
+### Fixed
+
+- Native ESM loading uses explicit emitted relative `.js` specifiers and an ESM subtree marker. Calendar/source algorithms, CommonJS behavior and coordinate formats are unchanged.
+- Node ESM conditionally loads built-in crypto/zlib without hard imports or asynchronous setup. CommonJS crypto-first behavior and browser randomness fallback are preserved.
+- Added root-format and environment parity regression checks with explicit Node feature requirements.
+
 ## [0.8.0] — 2026-04-04
 
 ### Added

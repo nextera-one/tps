@@ -280,3 +280,18 @@ npm run site:build # Build build/website for static hosting
 ## License
 
 Apache-2.0
+
+## JavaScript module formats
+
+The package root supports CommonJS `require` and native ESM `import`. The ESM
+build uses explicit relative `.js` imports and its own module-format marker;
+no experimental resolution flags or custom loader are needed.
+
+Node crypto/zlib helpers remain synchronous. CommonJS uses `require`; native ESM
+uses `process.getBuiltinModule` when available (introduced in Node 20.16.0 and
+22.3.0). Calendar conversion does not depend on that feature. On Node releases
+without it, native ESM compression and Ed25519 helpers report unavailable; use
+the CommonJS entry for those operations. Randomness uses Node crypto when
+available, otherwise the existing browser `window.crypto` or global Web Crypto.
+No hard Node imports, top-level asynchronous setup, browser compression or browser
+Ed25519 implementation is added. The browser IIFE remains a separate build.
