@@ -1,4 +1,4 @@
-import { TimeOrder, DefaultCalendars } from "../types";
+import { TimeOrder, DefaultCalendars } from "../types.js";
 /**
  * Generate the canonical `T:` time string for a set of components.
  */

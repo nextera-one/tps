@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ---
 
+## [0.7.1]
+
+### Fixed
+
+- Backported explicit emitted ESM relative specifiers and a module-format marker to the verified 0.7.0 source lineage. The 0.7 calendar algorithms and coordinate formats are retained.
+- Node ESM conditionally loads built-in crypto/zlib without hard imports or asynchronous setup. CommonJS crypto-first behavior and browser randomness fallback are preserved.
+- Added root-format and environment parity regression checks with explicit Node feature requirements.
+
 ## [0.5.35] — 2026-03-04
 
 ### Added
