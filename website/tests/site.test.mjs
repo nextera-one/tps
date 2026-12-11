@@ -7,9 +7,13 @@ import {build,pagePaths,defaultOutput,validateRecordedRelease} from '../build.mj
 const root=fileURLToPath(new URL('../../',import.meta.url));
 await build();
 
-// JSON-LD is inert data; keep the executable-script boundary intact.
+// Only inert JSON-LD and the two appearance controls may cross the static-content boundary.
 function withoutStructuredData(html) {
-  return html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (_, value) => { JSON.parse(value); return ''; });
+  const controller = '<script src="/assets/openat-reading.js?v=70cebd6e73d37d25"></script>';
+  const toolbar = '<div class="openat-reading-tools" role="group" aria-label="Page appearance"><button type="button" data-openat-theme aria-pressed="false" disabled>Dark mode</button><button type="button" data-openat-reading aria-pressed="false" disabled>Reading mode</button></div>';
+  assert.equal(html.split(controller).length - 1, 1);
+  assert.equal(html.split(toolbar).length - 1, 1);
+  return html.replace(controller, '').replace(toolbar, '').replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (_, value) => { JSON.parse(value); return ''; });
 }
 
 
@@ -31,7 +35,7 @@ test('project record preserves its dated release and source license',async()=>{
 test('pages identify the same OPP record and work without JavaScript',async()=>{
   for(const path of pagePaths){
     const html=await readFile(join(defaultOutput,path,'index.html'),'utf8');
-    assert.match(html,/<html lang="en">/);assert.match(html,/<meta name="viewport"/);
+    assert.match(html,/<html lang="en" data-theme="light" data-reading="false">/);assert.match(html,/<meta name="viewport"/);
     assert.match(html,/<link rel="https:\/\/opp.openat.nextera.one\/relations\/project\/" type="application\/json" href="\/opp.json">/);
     assert.ok(html.includes(`<link rel="canonical" href="https://tps.openat.nextera.one${path}">`));
     assert.match(html,/<a class="skip" href="#main">Skip to content<\/a>/);
@@ -45,7 +49,7 @@ test('all internal page links resolve to built files or static directories',asyn
   for(const path of pagePaths){
     const html=await readFile(join(defaultOutput,path,'index.html'),'utf8');
     for(const [,url] of html.matchAll(/(?:href|src)="(\/[^"#?]*)"/g)){
-      const file=join(defaultOutput,url);
+      const file=join(defaultOutput,new URL(url,'https://tps.openat.nextera.one').pathname);
       const status=await stat(file).catch(()=>null);
       assert.ok(status,`Missing resource ${url} on ${path}`);
     }
