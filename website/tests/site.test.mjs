@@ -7,6 +7,12 @@ import {build,pagePaths,defaultOutput} from '../build.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 await build();
 
+// JSON-LD is inert data; keep the executable-script boundary intact.
+function withoutStructuredData(html) {
+  return html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (_, value) => { JSON.parse(value); return ''; });
+}
+
+
 test('project record reflects package, source license and recorded release date',async()=>{
   const record=JSON.parse(await readFile(join(defaultOutput,'opp.json'),'utf8'));
   const pkg=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
@@ -28,8 +34,8 @@ test('pages identify the same OPP record and work without JavaScript',async()=>{
     assert.match(html,/<link rel="https:\/\/opp.openat.nextera.one\/relations\/project\/" type="application\/json" href="\/opp.json">/);
     assert.ok(html.includes(`<link rel="canonical" href="https://tps.openat.nextera.one${path}">`));
     assert.match(html,/<a class="skip" href="#main">Skip to content<\/a>/);
-    if(path!=='/playground/')assert.doesNotMatch(html,/<script\b|\son[a-z]+\s*=|<iframe\b/i);
-    else {assert.match(html,/<noscript>/);assert.doesNotMatch(html,/<script[^>]+src="https?:/);}
+    if(path!=='/playground/')assert.doesNotMatch(withoutStructuredData(html),/<script\b|\son[a-z]+\s*=|<iframe\b/i);
+    else {assert.match(html,/<noscript>/);assert.doesNotMatch(withoutStructuredData(html),/<script[^>]+src="https?:/);}
     assert.ok(html.includes('<h1>'));assert.ok(html.includes('https://openat.nextera.one/'));
   }
 });
