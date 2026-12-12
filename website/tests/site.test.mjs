@@ -35,7 +35,9 @@ test('project record preserves its dated release and source license',async()=>{
 test('pages identify the same OPP record and work without JavaScript',async()=>{
   for(const path of pagePaths){
     const html=await readFile(join(defaultOutput,path,'index.html'),'utf8');
-    assert.equal((html.match(/<p class="openat-js-note" data-openat-js-notice>This page contains JavaScript\.<\/p>/g)||[]).length,1,path);
+    assert.ok(html.includes('<div class="openat-js-note" data-openat-js-notice role="note"><span aria-hidden="true">⚠️</span><span>This page contains JavaScript.</span></div>'));
+    assert.ok(/<body\b[^>]*>/.test(html));
+    assert.ok(html.slice(html.indexOf('>',html.indexOf('<body'))+1).startsWith('<div class="openat-js-note" data-openat-js-notice role="note"><span aria-hidden="true">⚠️</span><span>This page contains JavaScript.</span></div>'));
     assert.match(html,/<html lang="en" data-theme="light" data-reading="false">/);assert.match(html,/<meta name="viewport"/);
     assert.match(html,/<link rel="https:\/\/opp.openat.nextera.one\/relations\/project\/" type="application\/json" href="\/opp.json">/);
     assert.ok(html.includes(`<link rel="canonical" href="https://tps.openat.nextera.one${path}">`));
