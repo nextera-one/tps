@@ -9,11 +9,11 @@ await build();
 
 // Only inert JSON-LD and the two appearance controls may cross the static-content boundary.
 function withoutStructuredData(html) {
-  const controller = '<script src="/assets/openat-reading.js?v=70cebd6e73d37d25"></script>';
-  const toolbar = '<div class="openat-reading-tools" role="group" aria-label="Page appearance"><button type="button" data-openat-theme aria-pressed="false" disabled>Dark mode</button><button type="button" data-openat-reading aria-pressed="false" disabled>Reading mode</button></div>';
-  assert.equal(html.split(controller).length - 1, 1);
-  assert.equal(html.split(toolbar).length - 1, 1);
-  return html.replace(controller, '').replace(toolbar, '').replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (_, value) => { JSON.parse(value); return ''; });
+  const controls = "<!-- openat-reading:tools -->\n<div class=\"openat-reading-tools\" role=\"group\" aria-label=\"Page appearance\">\n  <label><input type=\"checkbox\" id=\"openat-dark\" autocomplete=\"off\"> Dark mode</label>\n  <label><input type=\"checkbox\" id=\"openat-reading\" autocomplete=\"off\"> Reading mode</label>\n</div>\n<!-- /openat-reading:tools -->";
+  assert.equal(html.split(controls).length - 1, 1);
+  assert.ok(html.includes('/assets/openat-static.css?v=00c5431f10f8'));
+  assert.doesNotMatch(html, /(?:src|href)="[^"\n]*openat-reading\.(?:js|css)/);
+  return html.replace(controls, '').replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (_, value) => { JSON.parse(value); return ''; });
 }
 
 
@@ -35,10 +35,10 @@ test('project record preserves its dated release and source license',async()=>{
 test('pages identify the same OPP record and work without JavaScript',async()=>{
   for(const path of pagePaths){
     const html=await readFile(join(defaultOutput,path,'index.html'),'utf8');
-    assert.ok(html.includes('<div class="openat-js-note" data-openat-js-notice role="note"><span aria-hidden="true">⚠️</span><span>This page contains JavaScript.</span></div>'));
+    assert.equal(html.includes('<div class="openat-js-note" data-openat-js-notice role="note"><span aria-hidden="true">⚠️</span><span>This page contains JavaScript.</span></div>'),path==='/playground/');
     assert.ok(/<body\b[^>]*>/.test(html));
-    assert.ok(html.slice(html.indexOf('>',html.indexOf('<body'))+1).startsWith('<div class="openat-js-note" data-openat-js-notice role="note"><span aria-hidden="true">⚠️</span><span>This page contains JavaScript.</span></div>'));
-    assert.match(html,/<html lang="en" data-theme="light" data-reading="false">/);assert.match(html,/<meta name="viewport"/);
+    if(path==='/playground/')assert.ok(html.slice(html.indexOf('>',html.indexOf('<body'))+1).startsWith('<div class="openat-js-note" data-openat-js-notice role="note"><span aria-hidden="true">⚠️</span><span>This page contains JavaScript.</span></div>'));
+    assert.match(html,/<html lang="en">/);assert.match(html,/<meta name="viewport"/);
     assert.match(html,/<link rel="https:\/\/opp.openat.nextera.one\/relations\/project\/" type="application\/json" href="\/opp.json">/);
     assert.ok(html.includes(`<link rel="canonical" href="https://tps.openat.nextera.one${path}">`));
     assert.match(html,/<a class="skip" href="#main">Skip to content<\/a>/);
