@@ -87,26 +87,30 @@ const decoded = TPSUID7RB.decodeBinaryB64(uid);
 
 ### Examples
 
+Calendar years are decomposed into millennium, century within that millennium (1–10), and year remainder (0–99). For example, 1404 becomes `m2.c5.y4`.
+
 ```ts
+const date = new Date("2026-03-04T10:00:00Z");
+
 // Persian
-TPS.fromDate(new Date(), "per"); // "T:per.y1404.m12.d14.h10.m0.s0"
+TPS.fromDate(date, "per"); // "T:per.m2.c5.y4.m12.d15.h10.m0.s0.m0"
 
 // Hijri
-TPS.fromDate(new Date(), "hij"); // "T:hij.y1447.m09.d04.h10.m0.s0"
+TPS.fromDate(date, "hij"); // "T:hij.m2.c5.y47.m9.d15.h10.m0.s0.m0"
 
 // Chinese
-TPS.fromDate(new Date(), "chin"); // "T:chin.m5.c5.y26.m1.d14.h10.m0.s0"
+TPS.fromDate(date, "chin"); // "T:chin.m5.c8.y24.m1.d16.h10.m0.s0.m0"
 TPS.getDriver("chin")!.format(
-  { millennium: 5, century: 5, year: 26, month: 1, day: 14 },
+  { millennium: 5, century: 8, year: 24, month: 1, day: 16 },
   "zh",
 );
-// "4726年正月14日"
+// "4724年正月16日"
 
 // Julian
-TPS.fromDate(new Date(), "jul"); // "T:jul.m3.c1.y26.m2.d19.h10.m0.s0"
+TPS.fromDate(date, "jul"); // "T:jul.m3.c1.y26.m2.d19.h10.m0.s0.m0"
 
 // Holocene
-TPS.fromDate(new Date(), "holo"); // "T:holo.m4.c3.y26.m3.d4.h10.m0.s0" (12026 HE)
+TPS.fromDate(date, "holo"); // "T:holo.m13.c1.y26.m3.d4.h10.m0.s0.m0" (12026 HE)
 ```
 
 Custom drivers can be registered via:
